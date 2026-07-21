@@ -1,0 +1,44 @@
+{% extends "layout.html" %}
+{% block content %}
+  <div class="row">
+    <div class="col-md-6">
+      {% if product.image_filename %}
+      <img src="{{ url_for('main.uploaded_file', filename=product.image_filename) }}" class="img-fluid mb-3" alt="{{ product.title }}" />
+      {% endif %}
+      <h1>{{ product.title }}</h1>
+      <p>{{ product.description }}</p>
+      <p class="fw-bold">${{ product.price }}</p>
+      <p>Available: {{ product.quantity }}</p>
+      {% if current_user.is_authenticated %}
+      <form method="post" action="{{ url_for('main.add_to_cart') }}">
+        {{ form.hidden_tag() }}
+        {{ form.product_id(value=product.id) }}
+        <div class="mb-3">{{ form.quantity(class_="form-control", value=1) }}</div>
+        <button class="btn btn-primary">Add to cart</button>
+      </form>
+      {% else %}
+      <p><a href="{{ url_for('main.login') }}">Log in</a> to purchase.</p>
+      {% endif %}
+    </div>
+    <div class="col-md-6">
+      <h3>Reviews</h3>
+      {% for review in product.reviews %}
+      <div class="border p-3 mb-3">
+        <h5>{{ review.title or 'Review' }} - {{ review.rating }}/5</h5>
+        <p>{{ review.body }}</p>
+        <p class="text-muted">By {{ review.author.username }} on {{ review.created_at.strftime('%Y-%m-%d') }}</p>
+      </div>
+      {% endfor %}
+      {% if current_user.is_authenticated %}
+      <h4>Write a review</h4>
+      <form method="post" action="#">
+        {{ review_form.hidden_tag() }}
+        <div class="mb-3">{{ review_form.rating.label(class_="form-label") }}{{ review_form.rating(class_="form-select") }}</div>
+        <div class="mb-3">{{ review_form.title.label(class_="form-label") }}{{ review_form.title(class_="form-control") }}</div>
+        <div class="mb-3">{{ review_form.body.label(class_="form-label") }}{{ review_form.body(class_="form-control") }}</div>
+        <button class="btn btn-secondary">Submit review</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

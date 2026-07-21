@@ -1,0 +1,30 @@
+{% extends "layout.html" %}
+{% block content %}
+  <h2>Your Cart</h2>
+  {% if cart_items %}
+  <table class="table">
+    <thead><tr><th>Product</th><th>Quantity</th><th>Price</th><th>Total</th><th></th></tr></thead>
+    <tbody>
+      {% for item in cart_items %}
+      <tr>
+        <td><a href="{{ url_for('main.product_detail', product_id=item.product.id) }}">{{ item.product.title }}</a></td>
+        <td>{{ item.quantity }}</td>
+        <td>${{ item.product.price }}</td>
+        <td>${{ item.product.price * item.quantity }}</td>
+        <td><a href="{{ url_for('main.remove_cart_item', item_id=item.id) }}" class="btn btn-sm btn-danger">Remove</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <div class="mb-4">
+    <h4>Cart total: ${{ total }}</h4>
+  </div>
+  <form method="post" action="{{ url_for('main.checkout') }}">
+    {{ form.hidden_tag() }}
+    <div class="mb-3">{{ form.shipping_address.label(class_="form-label") }}{{ form.shipping_address(class_="form-control") }}</div>
+    <button class="btn btn-success">Checkout</button>
+  </form>
+  {% else %}
+  <p>Your cart is empty.</p>
+  {% endif %}
+{% endblock %}
